@@ -1,0 +1,42 @@
+html, body {
+    direction: rtl;
+    text-align: right;
+}
+
+
+/* .noUi-txt-dir-rtl.noUi-horizontal .noUi-handle {
+    left: auto;
+    right: 0px;
+}
+
+.noUi-txt-dir-rtl.noUi-horizontal .noUi-handle {
+    left: -17px;
+    right: auto;
+} */
+
+.noUi-txt-dir-rtl.noUi-horizontal .noUi-handle
+ {
+    left: 178px !important;
+    right: auto !important;
+}
+
+
+@media (max-width: 576px) {
+  .noUi-txt-dir-rtl.noUi-horizontal .noUi-handle {
+    left: 214px !important;
+    right: auto !important;
+  }
+}
+
+
+
+.product-wrapper .product-cart-btn {
+    right: auto !important;
+    left: 0 !important;
+}
+
+.product-btn {
+    padding: 1.2rem 1.6rem 1.2rem 2.5rem;
+    border-top-right-radius: 3rem;
+    border-top-left-radius: 0rem !important;
+}

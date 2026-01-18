@@ -1,0 +1,238 @@
+@extends('layouts.dashboard.app')
+@section('title')
+    {{ __('dashboard.deleted_products') }}
+@endsection
+
+@section('content')
+    <div class="app-content content">
+        <div class="content-wrapper">
+            <div class="content-header row">
+                <div class="content-header-left col-md-6 col-12 mb-2 breadcrumb-new">
+                    <div class="row breadcrumbs-top d-inline-block">
+                        <div class="breadcrumb-wrapper col-12">
+                            <ol class="breadcrumb">
+                                <li class="breadcrumb-item">
+                                    <a href="{{ route('dashboard.welcome') }}">{{ __('dashboard.dashboard') }}</a>
+                                </li>
+                                <li class="breadcrumb-item active">
+                                    {{ __('dashboard.deleted_products') }}
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row" style="display: flex; justify-content: center;">
+                <div class="col-md-11">
+                    <div class="content-body">
+                        <div class="card">
+                            <div class="card-header">
+                                <h4 class="card-title">
+                                    {{ __('dashboard.deleted_products') }}
+                                </h4>
+                                <a class="heading-elements-toggle"><i class="la la-ellipsis-v font-medium-3"></i></a>
+                                <div class="heading-elements">
+                                    <ul class="list-inline mb-0">
+                                        <li><a data-action="collapse"><i class="ft-minus"></i></a></li>
+                                        <li><a data-action="reload"><i class="ft-rotate-cw"></i></a></li>
+                                        <li><a data-action="expand"><i class="ft-maximize"></i></a></li>
+                                        <li><a data-action="close"><i class="ft-x"></i></a></li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="card-content">
+                                <div class="card-body">
+                                    <table id="yajra_table" class="table table-striped table-bordered language-file">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>{{ __('dashboard.product_name') }}</th>
+                                                <th>{{ __('dashboard.category') }}</th>
+                                                <th>{{ __('dashboard.deleted_at') }}</th>
+                                                <th>{{ __('dashboard.actions') }}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+@endsection
+
+@push('js')
+    <script>
+        var lang = "{{ app()->getLocale() }}";
+
+        var table = $('#yajra_table').DataTable({
+            processing: true,
+            serverSide: true,
+            fixedHeader: true,
+            responsive: true,
+
+            ajax: "{{ route('dashboard.products.allDeleted') }}",
+            columns: [
+                { data: 'DT_RowIndex', searchable: false, orderable: false },
+                { data: 'name', name: 'name' },
+                { data: 'category', name: 'category' },
+                { data: 'deleted_at', name: 'deleted_at' },
+                { data: 'action', searchable: false, orderable: false },
+            ],
+
+              layout: {
+                topStart: {
+                    buttons:  [{
+                            extend: 'colvis',
+                            exportOptions: {
+                                columns: ':visible'
+                            }
+                        },
+                        {
+                            extend: 'copy',
+                            exportOptions: {
+                                columns: ':visible'
+                            }
+                        },
+                        {
+                            extend: 'print',
+                            exportOptions: {
+                                columns: ':visible'
+                            },
+                            customize: function(win) {
+                                if (lang === 'ar') {
+                                    $(win.document.body).css('direction', 'rtl');
+                                    $(win.document.body).find('table')
+                                        .addClass('compact')
+                                        .css('direction', 'rtl');
+                                    $(win.document.body).find('th, td')
+                                        .css('text-align', 'right')
+                                        .css('padding-right', '5px')
+                                        .css('padding-left', '5px');
+                                } else {
+                                    $(win.document.body).css('direction', 'ltr');
+                                    $(win.document.body).find('table')
+                                        .addClass('compact')
+                                        .css('direction', 'ltr');
+                                    $(win.document.body).find('th, td')
+                                        .css('text-align', 'left')
+                                        .css('padding-left', '5px')
+                                        .css('padding-right', '5px');
+                                }
+                            }
+                        },
+                        {
+                            extend: 'excel',
+                            text: lang === 'ar' ? 'إكسل' : 'Excel',
+                            exportOptions: {
+                                columns: ':visible'
+
+                            }
+                        }
+                    ]
+                }
+            },
+
+            language: lang === 'ar'
+                ? { url: 'https://cdn.datatables.net/plug-ins/2.1.8/i18n/ar.json' }
+                : {},
+        });
+    </script>
+
+    <script>
+        // restore Product
+$(document).on('click', '.restore_confirm_btn', function(e) {
+    e.preventDefault();
+    var product_id = $(this).attr('product-id');
+
+    Swal.fire({
+        title: "{{ __('dashboard.are_you_sure') }}",
+        text: "{{ __('dashboard.restore_warning_text') }}",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "{{ __('dashboard.confirm_restore') }}",
+        cancelButtonText: "{{ __('dashboard.cancel_restore') }}"
+    }).then((result) => {
+        if (result.isConfirmed) {
+            $.ajax({
+                url: "{{ route('dashboard.products.restore', 'id') }}".replace('id', product_id),
+                type: "POST",
+                data: {
+                    _token: "{{ csrf_token() }}"
+                },
+                success: function(response) {
+                    if (response.status == 'success') {
+                        Swal.fire({
+                            title: response.message,
+                            icon: "success"
+                        });
+
+                        $('.dtr-modal-content').closest('.dtr-modal').remove();
+                        $('#yajra_table').DataTable().ajax.reload(null, false);
+                    } else {
+                        Swal.fire({
+                            title: response.status,
+                            text: response.message,
+                            icon: "error"
+                        });
+                    }
+                }
+            });
+        }
+    });
+});
+
+         // force delete Product
+$(document).on('click', '.force_delete_confirm_btn', function(e) {
+    e.preventDefault();
+    var product_id = $(this).attr('product-id');
+
+    Swal.fire({
+        title: "{{ __('dashboard.are_you_sure') }}",
+        text: "{{ __('dashboard.force_delete_warning_text') }}",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "{{ __('dashboard.confirm_force_delete') }}",
+        cancelButtonText: "{{ __('dashboard.cancel_force_delete') }}"
+    }).then((result) => {
+        if (result.isConfirmed) {
+            $.ajax({
+                url: "{{ route('dashboard.products.force_delete', 'id') }}".replace('id', product_id),
+                type: "DELETE",
+                data: {
+                    _token: "{{ csrf_token() }}"
+                },
+                success: function(response) {
+                    if (response.status == 'success') {
+                        Swal.fire({
+                            title: response.message,
+                            icon: "success"
+                        });
+
+                        $('.dtr-modal-content').closest('.dtr-modal').remove();
+                        $('#yajra_table').DataTable().ajax.reload(null, false);
+                    } else {
+                        Swal.fire({
+                            title: response.status,
+                            text: response.message,
+                            icon: "error"
+                        });
+                    }
+                }
+            });
+        }
+    });
+});
+
+
+    </script>
+@endpush

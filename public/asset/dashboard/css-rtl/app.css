@@ -1,0 +1,11 @@
+@import url('bootstrap-extended.css');
+@import url('colors.css');
+@import url('components.css');
+
+.header-navbar .navbar-header .navbar-brand .brand-logo {
+    width:80px !important;
+}
+
+.product-wrapper .product-img img{
+    object-fit: contain !important;
+}
